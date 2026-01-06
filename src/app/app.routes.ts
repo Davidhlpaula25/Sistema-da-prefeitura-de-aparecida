@@ -1,27 +1,36 @@
 import { Routes } from '@angular/router';
 import { ProcessoListaComponent } from './components/processo-lista/processo-lista.component';
 import { ProcessoFormComponent } from './components/processo-form/processo-form.component';
+import { LoginComponent } from './components/login/login.component';
+import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: '/processos',
+    redirectTo: '/login',
     pathMatch: 'full'
   },
   {
+    path: 'login',
+    component: LoginComponent
+  },
+  {
     path: 'processos',
-    component: ProcessoListaComponent
+    component: ProcessoListaComponent,
+    canActivate: [authGuard]
   },
   {
     path: 'processos/novo',
-    component: ProcessoFormComponent
+    component: ProcessoFormComponent,
+    canActivate: [authGuard]
   },
   {
     path: 'processos/editar/:id',
-    component: ProcessoFormComponent
+    component: ProcessoFormComponent,
+    canActivate: [authGuard]
   },
   {
     path: '**',
-    redirectTo: '/processos'
+    redirectTo: '/login'
   }
 ];

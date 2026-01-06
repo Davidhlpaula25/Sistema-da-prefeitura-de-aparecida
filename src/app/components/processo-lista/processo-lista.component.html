@@ -3,8 +3,22 @@
   <mat-card class="header-card">
     <mat-card-header>
       <mat-card-title>
-        <h1>Sistema de Controle de Processos</h1>
-        <p class="subtitle">Prefeitura de Aparecida</p>
+        <div class="header-wrapper">
+          <div class="header-info">
+            <h1>Sistema de Controle de Processos</h1>
+            <p class="subtitle">Prefeitura de Aparecida</p>
+          </div>
+          <div class="user-actions">
+            <div class="user-info">
+              <mat-icon>account_circle</mat-icon>
+              <span>{{ userEmail }}</span>
+            </div>
+            <button mat-raised-button color="warn" (click)="logout()" class="logout-btn">
+              <mat-icon>logout</mat-icon>
+              Sair
+            </button>
+          </div>
+        </div>
       </mat-card-title>
     </mat-card-header>
   </mat-card>

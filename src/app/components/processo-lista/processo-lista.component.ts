@@ -25,6 +25,7 @@ import {
 } from '../../models/processo.model';
 import { ProcessoService } from '../../services/processo.service';
 import { ExportService } from '../../services/export.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-processo-lista',
@@ -48,6 +49,7 @@ import { ExportService } from '../../services/export.service';
 })
 export class ProcessoListaComponent implements OnInit, OnDestroy {
   processos: Processo[] = [];
+  userEmail: string = '';
   processosFiltrados: Processo[] = [];
   carregando = true;
   
@@ -77,11 +79,13 @@ export class ProcessoListaComponent implements OnInit, OnDestroy {
   constructor(
     private processoService: ProcessoService,
     private exportService: ExportService,
+    private authService: AuthService,
     private router: Router,
     private snackBar: MatSnackBar
   ) {}
 
   ngOnInit(): void {
+    this.userEmail = this.authService.getCurrentUser()?.email || '';
     this.carregarProcessos();
     this.configurarFiltros();
   }
@@ -243,6 +247,20 @@ export class ProcessoListaComponent implements OnInit, OnDestroy {
     
     this.exportService.exportarPDF(this.processosFiltrados, 'Relatório de Processos Administrativos');
     this.mostrarMensagem('PDF gerado com sucesso!', 'success');
+  }
+
+  /**
+   * Faz logout do sistema
+   */
+  async logout(): Promise<void> {
+    try {
+      await this.authService.logout();
+      this.mostrarMensagem('Logout realizado com sucesso!', 'success');
+      this.router.navigate(['/login']);
+    } catch (erro) {
+      console.error('Erro ao fazer logout:', erro);
+      this.mostrarMensagem('Erro ao fazer logout', 'error');
+    }
   }
 
   /**
