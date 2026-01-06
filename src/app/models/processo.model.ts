@@ -26,7 +26,8 @@ export type Secretaria =
   | 'INDUSTRIA E COMERCIO'
   | 'EDUCAÇÃO'
   | 'SECRETARIA DO ESPORTE E LAZER'
-  | 'PREFEITURA-PMAG';
+  | 'PREFEITURA-PMAG'
+  | 'CIÊNCIA, TECNOLOGIA E INOVAÇÃO';
 
 export interface Processo {
   id?: string;
@@ -91,5 +92,6 @@ export const SECRETARIAS: Secretaria[] = [
   'INDUSTRIA E COMERCIO',
   'EDUCAÇÃO',
   'SECRETARIA DO ESPORTE E LAZER',
-  'PREFEITURA-PMAG'
+  'PREFEITURA-PMAG',
+  'CIÊNCIA, TECNOLOGIA E INOVAÇÃO'
 ];
