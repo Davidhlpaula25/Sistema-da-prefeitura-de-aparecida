@@ -1,0 +1,185 @@
+<div class="container">
+  <!-- Cabeçalho -->
+  <mat-card class="header-card">
+    <mat-card-header>
+      <button mat-icon-button (click)="voltar()" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <mat-card-title>
+        <h1>{{ modoEdicao ? 'Editar Processo' : 'Novo Processo' }}</h1>
+        <p class="subtitle">Prefeitura de Aparecida</p>
+      </mat-card-title>
+    </mat-card-header>
+  </mat-card>
+
+  <!-- Carregando -->
+  <div *ngIf="carregando" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Carregando dados...</p>
+  </div>
+
+  <!-- Formulário -->
+  <mat-card *ngIf="!carregando" class="form-card">
+    <mat-card-content>
+      <form [formGroup]="processoForm" (ngSubmit)="salvar()">
+        
+        <!-- Seção: Identificação -->
+        <div class="form-section">
+          <h2>Identificação do Processo</h2>
+          
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Número do Processo</mat-label>
+              <input matInput formControlName="numero_processo" placeholder="Ex: 2024/001">
+              <mat-icon matPrefix>description</mat-icon>
+              <mat-error *ngIf="temErro('numero_processo', 'required')">
+                {{ obterMensagemErro('numero_processo') }}
+              </mat-error>
+              <mat-error *ngIf="temErro('numero_processo', 'minlength')">
+                {{ obterMensagemErro('numero_processo') }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Número do Contrato</mat-label>
+              <input matInput formControlName="numero_contrato" placeholder="Ex: CTR-2024-001">
+              <mat-icon matPrefix>article</mat-icon>
+              <mat-error *ngIf="temErro('numero_contrato', 'required')">
+                {{ obterMensagemErro('numero_contrato') }}
+              </mat-error>
+              <mat-error *ngIf="temErro('numero_contrato', 'minlength')">
+                {{ obterMensagemErro('numero_contrato') }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Seção: Classificação -->
+        <div class="form-section">
+          <h2>Classificação</h2>
+          
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Fornecedor</mat-label>
+              <input matInput formControlName="fornecedor" placeholder="Ex: OI.SA, CLARO.SA, etc.">
+              <mat-icon matPrefix>business</mat-icon>
+              <mat-hint>Digite o nome do fornecedor</mat-hint>
+              <mat-error *ngIf="temErro('fornecedor', 'required')">
+                {{ obterMensagemErro('fornecedor') }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Tipo de Processo</mat-label>
+              <input matInput formControlName="tipo_processo" placeholder="Ex: PAGAMENTO, TERMO ADITIVO, etc.">
+              <mat-icon matPrefix>category</mat-icon>
+              <mat-hint>Digite o tipo do processo</mat-hint>
+              <mat-error *ngIf="temErro('tipo_processo', 'required')">
+                {{ obterMensagemErro('tipo_processo') }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Secretaria</mat-label>
+              <mat-select formControlName="secretaria">
+                <mat-option *ngFor="let secretaria of secretarias" [value]="secretaria">
+                  {{ secretaria }}
+                </mat-option>
+              </mat-select>
+              <mat-icon matPrefix>account_balance</mat-icon>
+              <mat-error *ngIf="temErro('secretaria', 'required')">
+                {{ obterMensagemErro('secretaria') }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Status</mat-label>
+              <input matInput formControlName="status" placeholder="Ex: EM ANÁLISE">
+              <mat-icon matPrefix>info</mat-icon>
+              <mat-error *ngIf="temErro('status', 'required')">
+                {{ obterMensagemErro('status') }}
+              </mat-error>
+              <mat-error *ngIf="temErro('status', 'minlength')">
+                {{ obterMensagemErro('status') }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Seção: Movimentação -->
+        <div class="form-section">
+          <h2>Movimentação</h2>
+          
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Data de Movimentação</mat-label>
+              <input 
+                matInput 
+                [matDatepicker]="picker" 
+                formControlName="data_movimentacao"
+                placeholder="DD/MM/AAAA">
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker></mat-datepicker>
+              <mat-error *ngIf="temErro('data_movimentacao', 'required')">
+                {{ obterMensagemErro('data_movimentacao') }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row full-width">
+            <mat-form-field appearance="outline">
+              <mat-label>Observações</mat-label>
+              <textarea 
+                matInput 
+                formControlName="observacoes" 
+                rows="5"
+                placeholder="Digite informações adicionais sobre o processo..."></textarea>
+              <mat-icon matPrefix>notes</mat-icon>
+              <mat-hint align="end">
+                {{ processoForm.get('observacoes')?.value?.length || 0 }}/500
+              </mat-hint>
+              <mat-error *ngIf="temErro('observacoes', 'maxlength')">
+                {{ obterMensagemErro('observacoes') }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Botões de Ação -->
+        <div class="form-actions">
+          <button 
+            type="button" 
+            mat-raised-button 
+            (click)="voltar()"
+            [disabled]="salvando">
+            <mat-icon>cancel</mat-icon>
+            Cancelar
+          </button>
+
+          <button 
+            type="button" 
+            mat-raised-button 
+            color="warn"
+            (click)="resetar()"
+            [disabled]="salvando">
+            <mat-icon>refresh</mat-icon>
+            Limpar
+          </button>
+
+          <button 
+            type="submit" 
+            mat-raised-button 
+            color="primary"
+            [disabled]="processoForm.invalid || salvando">
+            <mat-spinner *ngIf="salvando" diameter="20" class="button-spinner"></mat-spinner>
+            <mat-icon *ngIf="!salvando">save</mat-icon>
+            {{ salvando ? 'Salvando...' : 'Salvar' }}
+          </button>
+        </div>
+
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

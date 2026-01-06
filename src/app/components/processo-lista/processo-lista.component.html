@@ -1,0 +1,183 @@
+<div class="container">
+  <!-- Cabeçalho -->
+  <mat-card class="header-card">
+    <mat-card-header>
+      <mat-card-title>
+        <h1>Sistema de Controle de Processos</h1>
+        <p class="subtitle">Prefeitura de Aparecida</p>
+      </mat-card-title>
+    </mat-card-header>
+  </mat-card>
+
+  <!-- Seção de Filtros -->
+  <mat-card class="filter-card">
+    <mat-card-content>
+      <h2>Filtros</h2>
+      <div class="filter-section">
+        <mat-form-field appearance="outline">
+          <mat-label>Fornecedor</mat-label>
+          <input matInput [formControl]="filtroFornecedor" placeholder="Digite para filtrar...">
+          <mat-icon matPrefix>business</mat-icon>
+          <mat-hint>Busca parcial por nome</mat-hint>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo de Processo</mat-label>
+          <input matInput [formControl]="filtroTipoProcesso" placeholder="Digite para filtrar...">
+          <mat-icon matPrefix>category</mat-icon>
+          <mat-hint>Busca parcial por tipo</mat-hint>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Secretaria</mat-label>
+          <mat-select [formControl]="filtroSecretaria">
+            <mat-option [value]="null">Todas</mat-option>
+            <mat-option *ngFor="let secretaria of secretarias" [value]="secretaria">
+              {{ secretaria }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="filter-actions">
+        <button mat-raised-button color="warn" (click)="limparFiltros()">
+          <mat-icon>clear</mat-icon>
+          Limpar Filtros
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Botões de Ação -->
+  <div class="action-buttons">
+    <button mat-raised-button color="primary" (click)="novoProcesso()">
+      <mat-icon>add</mat-icon>
+      Novo Processo
+    </button>
+    
+    <button 
+      mat-raised-button 
+      color="accent" 
+      (click)="exportarExcel()"
+      [disabled]="processosFiltrados.length === 0">
+      <mat-icon>description</mat-icon>
+      Exportar Excel
+    </button>
+    
+    <button 
+      mat-raised-button 
+      color="accent" 
+      (click)="exportarPDF()"
+      [disabled]="processosFiltrados.length === 0">
+      <mat-icon>picture_as_pdf</mat-icon>
+      Gerar PDF
+    </button>
+  </div>
+
+  <!-- Tabela de Processos -->
+  <mat-card class="table-card">
+    <mat-card-content>
+      <div *ngIf="carregando" class="loading-container">
+        <mat-spinner></mat-spinner>
+        <p>Carregando processos...</p>
+      </div>
+
+      <div *ngIf="!carregando && processosFiltrados.length === 0" class="empty-state">
+        <mat-icon>inbox</mat-icon>
+        <p>Nenhum processo encontrado</p>
+      </div>
+
+      <div *ngIf="!carregando && processosFiltrados.length > 0" class="table-container">
+        <p class="result-count">
+          Exibindo {{ processosFiltrados.length }} de {{ processos.length }} processos
+        </p>
+
+        <table mat-table [dataSource]="processosFiltrados" class="processo-table">
+          <!-- Coluna Nº Processo -->
+          <ng-container matColumnDef="numero_processo">
+            <th mat-header-cell *matHeaderCellDef>Nº Processo</th>
+            <td mat-cell *matCellDef="let processo">{{ processo.numero_processo }}</td>
+          </ng-container>
+
+          <!-- Coluna Nº Contrato -->
+          <ng-container matColumnDef="numero_contrato">
+            <th mat-header-cell *matHeaderCellDef>Nº Contrato</th>
+            <td mat-cell *matCellDef="let processo">{{ processo.numero_contrato }}</td>
+          </ng-container>
+
+          <!-- Coluna Fornecedor -->
+          <ng-container matColumnDef="fornecedor">
+            <th mat-header-cell *matHeaderCellDef>Fornecedor</th>
+            <td mat-cell *matCellDef="let processo">
+              <span class="badge badge-fornecedor">{{ processo.fornecedor }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Tipo -->
+          <ng-container matColumnDef="tipo_processo">
+            <th mat-header-cell *matHeaderCellDef>Tipo</th>
+            <td mat-cell *matCellDef="let processo">
+              <span class="badge badge-tipo">{{ processo.tipo_processo }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Secretaria -->
+          <ng-container matColumnDef="secretaria">
+            <th mat-header-cell *matHeaderCellDef>Secretaria</th>
+            <td mat-cell *matCellDef="let processo">
+              <span class="badge badge-secretaria">{{ processo.secretaria }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Status -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let processo">{{ processo.status }}</td>
+          </ng-container>
+
+          <!-- Coluna Data -->
+          <ng-container matColumnDef="data_movimentacao">
+            <th mat-header-cell *matHeaderCellDef>Data</th>
+            <td mat-cell *matCellDef="let processo">
+              {{ formatarData(processo.data_movimentacao) }}
+            </td>
+          </ng-container>
+
+          <!-- Coluna Observações -->
+          <ng-container matColumnDef="observacoes">
+            <th mat-header-cell *matHeaderCellDef>Observações</th>
+            <td mat-cell *matCellDef="let processo" class="observacoes-cell">
+              <span [matTooltip]="processo.observacoes" matTooltipPosition="above">
+                {{ processo.observacoes | slice:0:50 }}{{ processo.observacoes.length > 50 ? '...' : '' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Ações -->
+          <ng-container matColumnDef="acoes">
+            <th mat-header-cell *matHeaderCellDef>Ações</th>
+            <td mat-cell *matCellDef="let processo">
+              <button 
+                mat-icon-button 
+                color="primary" 
+                (click)="editarProcesso(processo)"
+                matTooltip="Editar">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button 
+                mat-icon-button 
+                color="warn" 
+                (click)="excluirProcesso(processo)"
+                matTooltip="Excluir">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
