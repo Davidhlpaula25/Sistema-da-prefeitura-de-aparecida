@@ -73,6 +73,8 @@ export class ProcessoKanbanComponent implements OnInit, OnDestroy {
     { id: 'DTI', title: 'DTI', processos: [], color: '#2196F3' },
     { id: 'PAGAMENTO', title: 'Pagamento', processos: [], color: '#4CAF50' },
     { id: 'EMPENHO', title: 'Empenho', processos: [], color: '#FF9800' },
+    { id: 'PAGOS', title: 'Pagos', processos: [], color: '#8BC34A' },
+    { id: 'PARADOS', title: 'Parados', processos: [], color: '#F44336' },
     { id: 'OUTROS', title: 'Outros', processos: [], color: '#9E9E9E' }
   ];
   
@@ -229,6 +231,10 @@ export class ProcessoKanbanComponent implements OnInit, OnDestroy {
   ): void {
     const dialogRef = this.dialog.open(MovimentacaoDialogComponent, {
       width: '500px',
+      hasBackdrop: true,
+      disableClose: false,
+      autoFocus: true,
+      restoreFocus: true,
       data: { 
         processo, 
         faseDestino, 

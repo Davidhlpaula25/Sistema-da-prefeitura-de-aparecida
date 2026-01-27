@@ -84,6 +84,8 @@ export class MovimentacaoDialogComponent {
       'DTI': 'DTI',
       'PAGAMENTO': 'Pagamento',
       'EMPENHO': 'Empenho',
+      'PAGOS': 'Pagos',
+      'PARADOS': 'Parados',
       'OUTROS': 'Outros'
     };
     return labels[fase];

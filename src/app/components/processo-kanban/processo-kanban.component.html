@@ -82,7 +82,9 @@
           <mat-icon [style.color]="coluna.color">
             {{ coluna.id === 'DTI' ? 'computer' : 
                coluna.id === 'PAGAMENTO' ? 'payments' : 
-               coluna.id === 'EMPENHO' ? 'receipt' : 'more_horiz' }}
+               coluna.id === 'EMPENHO' ? 'receipt' : 
+               coluna.id === 'PAGOS' ? 'check_circle' : 
+               coluna.id === 'PARADOS' ? 'pause_circle' : 'more_horiz' }}
           </mat-icon>
           <h3>{{ coluna.title }}</h3>
         </div>

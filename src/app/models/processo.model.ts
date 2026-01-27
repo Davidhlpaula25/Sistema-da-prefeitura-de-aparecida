@@ -30,7 +30,7 @@ export type Secretaria =
   | 'CIÊNCIA, TECNOLOGIA E INOVAÇÃO';
 
 // Fases do Kanban
-export type FaseKanban = 'DTI' | 'PAGAMENTO' | 'EMPENHO' | 'OUTROS';
+export type FaseKanban = 'DTI' | 'PAGAMENTO' | 'EMPENHO' | 'PAGOS' | 'PARADOS' | 'OUTROS';
 
 // Fornecedores principais
 export const FORNECEDORES_PRINCIPAIS = [
