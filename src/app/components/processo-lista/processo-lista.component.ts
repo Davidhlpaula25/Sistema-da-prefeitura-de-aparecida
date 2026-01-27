@@ -15,6 +15,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
 // Models e Services
 import { 
@@ -26,6 +27,7 @@ import {
 import { ProcessoService } from '../../services/processo.service';
 import { ExportService } from '../../services/export.service';
 import { AuthService } from '../../services/auth.service';
+import { ProcessoDetalhesTempoRealComponent } from '../processo-detalhes-tempo-real/processo-detalhes-tempo-real.component';
 
 @Component({
   selector: 'app-processo-lista',
@@ -42,7 +44,8 @@ import { AuthService } from '../../services/auth.service';
     MatCardModule,
     MatTooltipModule,
     MatProgressSpinnerModule,
-    MatSnackBarModule
+    MatSnackBarModule,
+    MatDialogModule
   ],
   templateUrl: './processo-lista.component.html',
   styleUrls: ['./processo-lista.component.scss']
@@ -71,6 +74,7 @@ export class ProcessoListaComponent implements OnInit, OnDestroy {
     'status',
     'data_movimentacao',
     'observacoes',
+    'status_tempo_real',
     'acoes'
   ];
   
@@ -81,7 +85,8 @@ export class ProcessoListaComponent implements OnInit, OnDestroy {
     private exportService: ExportService,
     private authService: AuthService,
     private router: Router,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private dialog: MatDialog
   ) {}
 
   ngOnInit(): void {
@@ -264,6 +269,13 @@ export class ProcessoListaComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Navega para visualização Kanban
+   */
+  abrirKanban(): void {
+    this.router.navigate(['/processos/kanban']);
+  }
+
+  /**
    * Formata data para exibição
    */
   formatarData(data: Date): string {
@@ -280,7 +292,20 @@ export class ProcessoListaComponent implements OnInit, OnDestroy {
       duration: 3000,
       horizontalPosition: 'end',
       verticalPosition: 'top',
-      panelClass: [`snackbar-${tipo}`]
+      panelClass: tipo === 'success' ? 'snackbar-success' : tipo === 'error' ? 'snackbar-error' : 'snackbar-warning'
+    });
+  }
+
+  /**
+   * Abre modal com status em tempo real do processo
+   */
+  verStatusTempoReal(processo: Processo): void {
+    this.dialog.open(ProcessoDetalhesTempoRealComponent, {
+      width: '900px',
+      maxWidth: '95vw',
+      maxHeight: '90vh',
+      data: processo,
+      panelClass: 'detalhes-tempo-real-dialog'
     });
   }
 }

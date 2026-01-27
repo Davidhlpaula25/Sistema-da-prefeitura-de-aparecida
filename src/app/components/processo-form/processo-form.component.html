@@ -110,7 +110,7 @@
 
         <!-- Seção: Movimentação -->
         <div class="form-section">
-          <h2>Movimentação</h2>
+          <h2>Movimentação e Fluxo</h2>
           
           <div class="form-row">
             <mat-form-field appearance="outline">
@@ -124,6 +124,21 @@
               <mat-datepicker #picker></mat-datepicker>
               <mat-error *ngIf="temErro('data_movimentacao', 'required')">
                 {{ obterMensagemErro('data_movimentacao') }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Fase Kanban</mat-label>
+              <mat-select formControlName="fase_kanban">
+                <mat-option value="DTI">DTI</mat-option>
+                <mat-option value="PAGAMENTO">Pagamento</mat-option>
+                <mat-option value="EMPENHO">Empenho</mat-option>
+                <mat-option value="OUTROS">Outros</mat-option>
+              </mat-select>
+              <mat-icon matPrefix>view_kanban</mat-icon>
+              <mat-hint>Defina em qual fase o processo está</mat-hint>
+              <mat-error *ngIf="temErro('fase_kanban', 'required')">
+                {{ obterMensagemErro('fase_kanban') }}
               </mat-error>
             </mat-form-field>
           </div>

@@ -47,12 +47,12 @@ vercel login
 vercel
 ```
 
-### 3. Configurar Variáveis de Ambiente (Opcional)
+### 3. Configurar Variáveis de Ambiente
 
-Se optou por usar variáveis de ambiente para o Firebase:
+⚠️ **IMPORTANTE:** Configure as variáveis de ambiente no dashboard da Vercel:
 
 1. No dashboard da Vercel, vá em: Settings → Environment Variables
-2. Adicione:
+2. Adicione as variáveis do Firebase:
    - `FIREBASE_API_KEY`
    - `FIREBASE_AUTH_DOMAIN`
    - `FIREBASE_PROJECT_ID`
@@ -60,6 +60,16 @@ Se optou por usar variáveis de ambiente para o Firebase:
    - `FIREBASE_MESSAGING_SENDER_ID`
    - `FIREBASE_APP_ID`
    - `FIREBASE_MEASUREMENT_ID`
+
+3. **NOVO:** Adicione as variáveis da API do Sistema Original:
+   - `API_SISTEMA_ORIGINAL_URL` = `https://api.prefeitura-aparecida.gov.br/api`
+   - `API_SISTEMA_ORIGINAL_KEY` = `sua_chave_api_producao`
+   - `API_SISTEMA_ORIGINAL_TIMEOUT` = `30000`
+
+💡 **Dica:** Se a API do sistema original estiver em rede interna, você precisará:
+- Expor a API via VPN ou proxy reverso
+- Ou usar uma instância intermediária na nuvem para fazer a ponte
+- Garantir que o domínio da Vercel tenha acesso à rede da prefeitura
 
 ### 4. Regras de Segurança do Firestore
 

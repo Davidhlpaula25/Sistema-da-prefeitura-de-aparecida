@@ -1,13 +1,15 @@
-# Sistema de Processos - Prefeitura de Aparecida
+# Sistema de Processos - Prefeitura de Aparecida de Goiânia
 
-Sistema web moderno para controle e gestão de processos administrativos, substituindo planilhas Excel por uma solução centralizada e segura.
+Sistema web moderno para controle e gestão de processos administrativos com integração em tempo real ao sistema original da prefeitura (PostgreSQL).
 
 ## 🚀 Tecnologias
 
 - **Angular 18** - Framework frontend com Standalone Components
 - **Angular Material** - Componentes UI
 - **Firebase Firestore** - Banco de dados NoSQL em tempo real
-- **Firebase Hosting** - Hospedagem
+- **Firebase Authentication** - Autenticação de usuários
+- **HttpClient** - Integração com API REST
+- **RxJS** - Programação reativa e polling
 - **xlsx** - Exportação para Excel
 - **jsPDF + jspdf-autotable** - Geração de relatórios PDF
 
@@ -18,6 +20,15 @@ Sistema web moderno para controle e gestão de processos administrativos, substi
 - ✅ Edição e exclusão de registros
 - ✅ Listagem em tempo real com MatTable
 - ✅ Validação de formulários com ReactiveForms
+- ✅ Autenticação com Firebase Auth
+
+### 🆕 Integração com Sistema Original (PostgreSQL)
+- ✅ **Status em Tempo Real** - Consulta situação atual do processo
+- ✅ **Localização Atual** - Visualiza em qual setor o processo está
+- ✅ **Histórico de Movimentações** - Timeline completa das tramitações
+- ✅ **Atualização Automática** - Polling a cada 30 segundos
+- ✅ **Interface Moderna** - Modal com abas para status e localização
+- ✅ **Tratamento de Erros** - Retry automático e mensagens amigáveis
 
 ### Filtros Avançados
 - ✅ Filtro por Fornecedor
@@ -199,6 +210,16 @@ firebase deploy --only hosting
 2. **Exportação Inteligente:** Apenas dados filtrados são exportados
 3. **Validação Automática:** Formulários validam campos em tempo real
 4. **Interface Responsiva:** Funciona em desktop, tablet e mobile
+5. **Status em Tempo Real:** Clique no botão 👁️ para ver localização e status atual do processo
+
+## 📖 Documentação Adicional
+
+- 📘 [**INTEGRACAO_API.md**](INTEGRACAO_API.md) - Guia completo de integração com API
+- 🗄️ [**DATABASE_POSTGRESQL.md**](DATABASE_POSTGRESQL.md) - Estrutura do banco PostgreSQL
+- 📝 [**RESUMO_IMPLEMENTACAO.md**](RESUMO_IMPLEMENTACAO.md) - Resumo das implementações
+- 🚀 [**DEPLOY_VERCEL.md**](DEPLOY_VERCEL.md) - Deploy na Vercel
+- 📋 [**INSTALACAO.md**](INSTALACAO.md) - Instalação detalhada
+- 🔐 [**CONFIGURAR_LOGIN.md**](CONFIGURAR_LOGIN.md) - Configurar autenticação
 
 ## 🐛 Troubleshooting
 
@@ -208,6 +229,22 @@ firebase deploy --only hosting
 
 **Erro de Importação xlsx/jspdf:**
 - Verifique se as bibliotecas estão instaladas: `npm install xlsx jspdf jspdf-autotable`
+
+**API não conecta:**
+- Verifique as configurações em `environment.ts`
+- Confirme que o backend está rodando
+- Verifique CORS no backend
+- Consulte [INTEGRACAO_API.md](INTEGRACAO_API.md) para detalhes
+
+## 🤝 Contribuindo
+
+Este sistema foi desenvolvido especificamente para a Prefeitura de Aparecida de Goiânia.
+
+---
+
+**Desenvolvido para Prefeitura de Aparecida de Goiânia**  
+*Versão 2.0 - Janeiro 2026*  
+*Com integração em tempo real ao sistema original*
 
 **Data não exibida corretamente:**
 - Verifique se o LOCALE_ID está configurado como 'pt-BR' no app.config.ts

@@ -1,0 +1,346 @@
+.kanban-container {
+  padding: 20px;
+  background: #f5f5f5;
+  min-height: 100vh;
+}
+
+// Header
+.header-card {
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  
+  .header-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        color: #1976d2;
+      }
+      
+      .subtitle {
+        margin: 5px 0 0 0;
+        color: #666;
+        font-size: 14px;
+      }
+    }
+    
+    .user-actions {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #666;
+      }
+    }
+  }
+}
+
+// Filtros
+.filter-card {
+  margin-bottom: 20px;
+  
+  .filter-section {
+    h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 15px 0;
+      color: #1976d2;
+    }
+    
+    .filter-chips {
+      margin-bottom: 15px;
+      
+      mat-chip-listbox {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      
+      mat-chip-option {
+        cursor: pointer;
+        
+        &.mat-mdc-chip-selected {
+          background-color: #1976d2;
+          color: white;
+        }
+      }
+    }
+    
+    .clear-filters {
+      margin-top: 10px;
+    }
+  }
+}
+
+// Loading
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+  gap: 20px;
+}
+
+// Kanban Board
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  padding: 10px 0;
+  
+  @media (max-width: 1400px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kanban-column {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 320px);
+  
+  .column-header {
+    padding: 15px;
+    background: var(--column-color, #9E9E9E);
+    color: white;
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    .column-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      
+      h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 500;
+      }
+    }
+    
+    .column-count {
+      font-size: 16px;
+      font-weight: bold;
+      background: rgba(255,255,255,0.3);
+      padding: 4px 12px;
+      border-radius: 12px;
+    }
+  }
+  
+  .column-cards {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    min-height: 200px;
+    
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 3px;
+      
+      &:hover {
+        background: #555;
+      }
+    }
+  }
+}
+
+.processo-card {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+  transition: all 0.3s ease;
+  cursor: move;
+  
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transform: translateY(-2px);
+  }
+  
+  &.cdk-drag-animating {
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+  }
+  
+  .drag-handle {
+    padding: 8px;
+    text-align: center;
+    background: #f5f5f5;
+    border-bottom: 1px solid #e0e0e0;
+    cursor: grab;
+    
+    &:active {
+      cursor: grabbing;
+    }
+    
+    mat-icon {
+      color: #999;
+      font-size: 20px;
+    }
+  }
+  
+  .card-content {
+    padding: 12px;
+    
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      
+      strong {
+        color: #1976d2;
+        font-size: 14px;
+      }
+      
+      .info-icon {
+        font-size: 20px;
+        color: #666;
+        cursor: pointer;
+        
+        &:hover {
+          color: #1976d2;
+        }
+      }
+    }
+    
+    .card-info {
+      margin-bottom: 10px;
+      
+      .info-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-size: 13px;
+        
+        .small-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+          color: #666;
+        }
+        
+        .info-text {
+          color: #333;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          
+          &.small {
+            font-size: 11px;
+            color: #666;
+          }
+        }
+      }
+    }
+    
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid #f0f0f0;
+      
+      .data-movimentacao {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+        color: #666;
+        
+        .tiny-icon {
+          font-size: 16px;
+          width: 16px;
+          height: 16px;
+        }
+      }
+    }
+  }
+}
+
+.drag-preview {
+  background: white;
+  border: 2px dashed #1976d2;
+  border-radius: 8px;
+  padding: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  
+  .preview-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    
+    strong {
+      color: #1976d2;
+    }
+    
+    span {
+      font-size: 13px;
+      color: #666;
+    }
+  }
+}
+
+.empty-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  color: #999;
+  text-align: center;
+  
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 10px;
+    opacity: 0.5;
+  }
+  
+  p {
+    margin: 0;
+    font-size: 14px;
+  }
+}
+
+// Drag & Drop states
+.cdk-drop-list-dragging .cdk-drag {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0;
+}

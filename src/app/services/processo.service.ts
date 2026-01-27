@@ -100,7 +100,31 @@ export class ProcessoService {
       processoData.data_movimentacao = Timestamp.fromDate(new Date(processo.data_movimentacao));
     }
     
+    // Converte historico_movimentacoes se existir
+    if (processo.historico_movimentacoes) {
+      processoData.historico_movimentacoes = processo.historico_movimentacoes.map(h => ({
+        ...h,
+        data: Timestamp.fromDate(new Date(h.data))
+      }));
+    }
+    
     await updateDoc(processoDoc, processoData);
+  }
+
+  /**
+   * Atualiza um processo existente e retorna Observable
+   */
+  updateProcesso(id: string, processo: Partial<Processo>): Observable<void> {
+    return new Observable(observer => {
+      this.atualizarProcesso(id, processo)
+        .then(() => {
+          observer.next();
+          observer.complete();
+        })
+        .catch(error => {
+          observer.error(error);
+        });
+    });
   }
 
   /**

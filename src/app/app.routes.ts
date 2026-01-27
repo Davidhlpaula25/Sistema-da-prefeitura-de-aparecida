@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { ProcessoListaComponent } from './components/processo-lista/processo-lista.component';
 import { ProcessoFormComponent } from './components/processo-form/processo-form.component';
+import { ProcessoKanbanComponent } from './components/processo-kanban/processo-kanban.component';
 import { LoginComponent } from './components/login/login.component';
 import { authGuard } from './guards/auth.guard';
 
@@ -17,6 +18,11 @@ export const routes: Routes = [
   {
     path: 'processos',
     component: ProcessoListaComponent,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'processos/kanban',
+    component: ProcessoKanbanComponent,
     canActivate: [authGuard]
   },
   {

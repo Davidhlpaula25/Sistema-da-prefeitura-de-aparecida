@@ -1,0 +1,176 @@
+<div class="kanban-container">
+  <!-- Cabeçalho -->
+  <mat-card class="header-card">
+    <mat-card-header>
+      <mat-card-title>
+        <div class="header-wrapper">
+          <div class="header-info">
+            <button mat-icon-button (click)="voltarLista()" matTooltip="Voltar para lista">
+              <mat-icon>arrow_back</mat-icon>
+            </button>
+            <div>
+              <h1>Kanban - Fluxo de Processos</h1>
+              <p class="subtitle">Arraste os cards para movimentar entre as fases</p>
+            </div>
+          </div>
+          <div class="user-actions">
+            <div class="user-info">
+              <mat-icon>account_circle</mat-icon>
+              <span>{{ userEmail }}</span>
+            </div>
+            <button mat-raised-button color="warn" (click)="logout()" class="logout-btn">
+              <mat-icon>logout</mat-icon>
+              Sair
+            </button>
+          </div>
+        </div>
+      </mat-card-title>
+    </mat-card-header>
+  </mat-card>
+
+  <!-- Filtros -->
+  <mat-card class="filter-card">
+    <mat-card-content>
+      <div class="filter-section">
+        <h3>
+          <mat-icon>filter_list</mat-icon>
+          Filtrar por Fornecedor
+        </h3>
+        
+        <div class="filter-chips">
+          <mat-chip-listbox [value]="filtroFornecedor.value" (change)="onFiltroChange($event)">
+            <mat-chip-option value="TODOS">
+              <mat-icon>all_inclusive</mat-icon>
+              Todos ({{ getTotalProcessos() }})
+            </mat-chip-option>
+            <mat-chip-option 
+              *ngFor="let fornecedor of fornecedoresPrincipais" 
+              [value]="fornecedor">
+              {{ fornecedor }}
+            </mat-chip-option>
+            <mat-chip-option value="OUTROS_FORNECEDORES">
+              <mat-icon>more_horiz</mat-icon>
+              Outros Fornecedores
+            </mat-chip-option>
+          </mat-chip-listbox>
+        </div>
+
+        <button mat-stroked-button (click)="limparFiltros()" class="clear-filters">
+          <mat-icon>clear</mat-icon>
+          Limpar Filtros
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Loading -->
+  <div *ngIf="carregando" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Carregando processos...</p>
+  </div>
+
+  <!-- Quadro Kanban -->
+  <div *ngIf="!carregando" class="kanban-board">
+    <div 
+      *ngFor="let coluna of colunas" 
+      class="kanban-column"
+      [style.--column-color]="coluna.color">
+      
+      <!-- Header da Coluna -->
+      <div class="column-header">
+        <div class="column-title">
+          <mat-icon [style.color]="coluna.color">
+            {{ coluna.id === 'DTI' ? 'computer' : 
+               coluna.id === 'PAGAMENTO' ? 'payments' : 
+               coluna.id === 'EMPENHO' ? 'receipt' : 'more_horiz' }}
+          </mat-icon>
+          <h3>{{ coluna.title }}</h3>
+        </div>
+        <span class="column-count" [matBadge]="coluna.processos.length" matBadgeColor="accent">
+        </span>
+      </div>
+
+      <!-- Cards Drop Zone -->
+      <div 
+        class="column-cards"
+        cdkDropList
+        [cdkDropListData]="coluna.processos"
+        [cdkDropListConnectedTo]="getConnectedLists()"
+        (cdkDropListDropped)="onDrop($event, coluna)">
+        
+        <div 
+          *ngFor="let processo of coluna.processos" 
+          class="processo-card"
+          cdkDrag>
+          
+          <!-- Drag Handle -->
+          <div class="drag-handle" cdkDragHandle>
+            <mat-icon>drag_indicator</mat-icon>
+          </div>
+
+          <!-- Card Content -->
+          <div class="card-content">
+            <div class="card-header">
+              <strong>{{ processo.numero_processo }}</strong>
+              <mat-icon 
+                class="info-icon" 
+                (click)="verDetalhes(processo)"
+                matTooltip="Ver detalhes">
+                info
+              </mat-icon>
+            </div>
+            
+            <div class="card-info">
+              <div class="info-row">
+                <mat-icon class="small-icon">business</mat-icon>
+                <span class="info-text">{{ processo.fornecedor }}</span>
+              </div>
+              
+              <div class="info-row">
+                <mat-icon class="small-icon">description</mat-icon>
+                <span class="info-text">{{ processo.numero_contrato }}</span>
+              </div>
+              
+              <div class="info-row">
+                <mat-icon class="small-icon">category</mat-icon>
+                <span class="info-text">{{ processo.tipo_processo }}</span>
+              </div>
+              
+              <div class="info-row">
+                <mat-icon class="small-icon">account_balance</mat-icon>
+                <span class="info-text small">{{ processo.secretaria }}</span>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <span class="data-movimentacao">
+                <mat-icon class="tiny-icon">event</mat-icon>
+                {{ processo.data_movimentacao | date: 'dd/MM/yyyy' }}
+              </span>
+              <button 
+                mat-icon-button 
+                (click)="editarProcesso(processo)"
+                matTooltip="Editar">
+                <mat-icon class="small-icon">edit</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <!-- Drag Preview -->
+          <div class="drag-preview" *cdkDragPreview>
+            <div class="preview-content">
+              <strong>{{ processo.numero_processo }}</strong>
+              <span>{{ processo.fornecedor }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="coluna.processos.length === 0" class="empty-column">
+          <mat-icon>inbox</mat-icon>
+          <p>Nenhum processo nesta fase</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

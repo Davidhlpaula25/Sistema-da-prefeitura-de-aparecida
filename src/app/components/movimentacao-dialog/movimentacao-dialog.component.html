@@ -1,0 +1,66 @@
+<h2 mat-dialog-title>
+  <mat-icon>swap_horiz</mat-icon>
+  Movimentar Processo
+</h2>
+
+<mat-dialog-content>
+  <div class="dialog-info">
+    <div class="processo-info">
+      <h3>{{ data.processo.numero_processo }}</h3>
+      <p class="fornecedor">{{ data.processo.fornecedor }}</p>
+    </div>
+    
+    <div class="movimentacao-info">
+      <div class="fase-box origem" *ngIf="data.faseOrigem">
+        <span class="label">De:</span>
+        <strong>{{ getFaseLabel(data.faseOrigem) }}</strong>
+      </div>
+      
+      <mat-icon class="arrow">arrow_forward</mat-icon>
+      
+      <div class="fase-box destino">
+        <span class="label">Para:</span>
+        <strong>{{ getFaseLabel(data.faseDestino) }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <form [formGroup]="movimentacaoForm" class="movimentacao-form">
+    <mat-form-field appearance="outline">
+      <mat-label>Data da Movimentação</mat-label>
+      <input 
+        matInput 
+        [matDatepicker]="picker" 
+        formControlName="dataMovimentacao"
+        required>
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+      <mat-hint>Selecione a data desta movimentação</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Observações (opcional)</mat-label>
+      <textarea 
+        matInput 
+        formControlName="observacao"
+        rows="4"
+        placeholder="Digite observações sobre esta movimentação..."></textarea>
+      <mat-hint>Informações adicionais sobre a movimentação</mat-hint>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancelar()">
+    <mat-icon>close</mat-icon>
+    Cancelar
+  </button>
+  <button 
+    mat-raised-button 
+    color="primary" 
+    (click)="onConfirmar()"
+    [disabled]="!movimentacaoForm.valid">
+    <mat-icon>check</mat-icon>
+    Confirmar Movimentação
+  </button>
+</mat-dialog-actions>

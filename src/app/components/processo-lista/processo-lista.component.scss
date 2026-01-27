@@ -156,6 +156,24 @@
 
 .table-container {
   overflow-x: auto;
+  max-width: 100%;
+  
+  &::-webkit-scrollbar {
+    height: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+    
+    &:hover {
+      background: #555;
+    }
+  }
 }
 
 .processo-table {
@@ -189,6 +207,37 @@
   white-space: nowrap;
 }
 
+// Coluna de ações - sempre visível
+.mat-column-acoes {
+  width: 120px;
+  min-width: 120px;
+  text-align: center;
+  position: sticky;
+  right: 0;
+  background-color: white;
+  z-index: 1;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, #e0e0e0, transparent);
+  }
+}
+
+// Header da coluna de ações
+th.mat-column-acoes {
+  background-color: #f5f5f5;
+}
+
+// Hover na linha - manter fundo branco na coluna de ações
+.processo-table tr:hover .mat-column-acoes {
+  background-color: #fafafa;
+}
+
 .badge {
   display: inline-block;
   padding: 4px 12px;
@@ -213,6 +262,39 @@
   color: #388e3c;
 }
 
+// Botão de status em tempo real
+.btn-status-tempo-real {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(25, 118, 210, 0.4);
+  }
+
+  mat-icon {
+    font-size: 20px;
+  }
+}
+
+// Botões de ação na coluna
+.mat-column-acoes {
+  button {
+    margin: 0 2px;
+  }
+  
+  .mat-mdc-icon-button {
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
 // Estilos para snackbar
 ::ng-deep {
   .snackbar-success {
@@ -228,6 +310,14 @@
   .snackbar-warning {
     background-color: #ff9800 !important;
     color: white !important;
+  }
+  
+  // Estilo para o dialog de detalhes
+  .detalhes-tempo-real-dialog {
+    .mat-mdc-dialog-container {
+      padding: 0;
+      overflow: hidden;
+    }
   }
 }
 

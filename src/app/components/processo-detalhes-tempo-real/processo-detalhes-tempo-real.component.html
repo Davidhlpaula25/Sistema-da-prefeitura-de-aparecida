@@ -1,0 +1,220 @@
+<div class="detalhes-container">
+  <!-- Header -->
+  <div class="header">
+    <h2 mat-dialog-title>
+      <mat-icon>visibility</mat-icon>
+      Status em Tempo Real - Processo {{ processo.numero_processo }}
+    </h2>
+    <button mat-icon-button (click)="fechar()" class="btn-fechar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content>
+    <!-- Loading -->
+    <div *ngIf="carregando" class="loading-container">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Buscando informações do sistema original...</p>
+    </div>
+
+    <!-- Erro -->
+    <div *ngIf="erro && !carregando" class="erro-container">
+      <mat-icon color="warn">error</mat-icon>
+      <p>{{ erro }}</p>
+      <button mat-raised-button color="primary" (click)="carregarDadosTempoReal()">
+        <mat-icon>refresh</mat-icon>
+        Tentar Novamente
+      </button>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <div *ngIf="!carregando && !erro" class="conteudo">
+      
+      <!-- Info do Processo -->
+      <mat-card class="info-card">
+        <mat-card-header>
+          <mat-card-title>Informações Básicas</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="label">Número do Processo:</span>
+              <span class="value">{{ processo.numero_processo }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Contrato:</span>
+              <span class="value">{{ processo.numero_contrato }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Fornecedor:</span>
+              <span class="value">{{ processo.fornecedor }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Secretaria:</span>
+              <span class="value">{{ processo.secretaria }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-divider></mat-divider>
+
+      <!-- Tabs com Status e Localização -->
+      <mat-tab-group class="tabs-container" animationDuration="300ms">
+        
+        <!-- Tab Status -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="tab-icon">info</mat-icon>
+            Status Atual
+          </ng-template>
+          
+          <div class="tab-content" *ngIf="statusAtual">
+            <div class="status-header">
+              <mat-chip [color]="getCorSituacao(statusAtual.situacao)" selected>
+                <mat-icon>{{ getIconeSituacao(statusAtual.situacao) }}</mat-icon>
+                {{ statusAtual.situacao.replace('_', ' ') }}
+              </mat-chip>
+            </div>
+
+            <div class="detalhes-status">
+              <div class="detalhe-item">
+                <mat-icon>label</mat-icon>
+                <div>
+                  <strong>Código:</strong>
+                  <span>{{ statusAtual.codigo }}</span>
+                </div>
+              </div>
+
+              <div class="detalhe-item">
+                <mat-icon>description</mat-icon>
+                <div>
+                  <strong>Descrição:</strong>
+                  <span>{{ statusAtual.descricao }}</span>
+                </div>
+              </div>
+
+              <div class="detalhe-item">
+                <mat-icon>event</mat-icon>
+                <div>
+                  <strong>Data do Status:</strong>
+                  <span>{{ formatarData(statusAtual.data_status) }}</span>
+                </div>
+              </div>
+
+              <div class="detalhe-item" *ngIf="statusAtual.responsavel">
+                <mat-icon>person</mat-icon>
+                <div>
+                  <strong>Responsável:</strong>
+                  <span>{{ statusAtual.responsavel }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Tab Localização -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="tab-icon">location_on</mat-icon>
+            Localização
+          </ng-template>
+
+          <div class="tab-content" *ngIf="localizacaoAtual">
+            <div class="localizacao-atual">
+              <div class="setor-atual-card">
+                <mat-icon color="primary">room</mat-icon>
+                <div>
+                  <h3>Setor Atual</h3>
+                  <p class="setor-nome">{{ localizacaoAtual.setor }}</p>
+                  <p class="tempo-setor">
+                    <mat-icon>schedule</mat-icon>
+                    Há {{ calcularTempoNoSetor(localizacaoAtual.data_entrada) }}
+                  </p>
+                </div>
+              </div>
+
+              <div class="info-adicional">
+                <div class="info-item" *ngIf="localizacaoAtual.usuario_atual">
+                  <mat-icon>person_pin</mat-icon>
+                  <div>
+                    <strong>Com o usuário:</strong>
+                    <span>{{ localizacaoAtual.usuario_atual }}</span>
+                  </div>
+                </div>
+
+                <div class="info-item">
+                  <mat-icon>login</mat-icon>
+                  <div>
+                    <strong>Data de entrada:</strong>
+                    <span>{{ formatarData(localizacaoAtual.data_entrada) }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Histórico de Movimentações -->
+            <mat-divider></mat-divider>
+            
+            <div class="historico-container" *ngIf="localizacaoAtual.historico_movimentacoes && localizacaoAtual.historico_movimentacoes.length > 0">
+              <h3>
+                <mat-icon>history</mat-icon>
+                Histórico de Movimentações
+              </h3>
+
+              <div class="timeline">
+                <div class="timeline-item" *ngFor="let mov of localizacaoAtual.historico_movimentacoes; let last = last">
+                  <div class="timeline-marker" [class.last]="last"></div>
+                  <div class="timeline-content">
+                    <div class="movimentacao-header">
+                      <span class="data">{{ formatarData(mov.data_movimentacao) }}</span>
+                      <span class="usuario">{{ mov.usuario }}</span>
+                    </div>
+                    <div class="movimentacao-body">
+                      <span class="setor origem">{{ mov.setor_origem }}</span>
+                      <mat-icon>arrow_forward</mat-icon>
+                      <span class="setor destino">{{ mov.setor_destino }}</span>
+                    </div>
+                    <div class="movimentacao-obs" *ngIf="mov.observacao">
+                      <mat-icon>notes</mat-icon>
+                      {{ mov.observacao }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+
+      <!-- Última Atualização -->
+      <div class="rodape">
+        <div class="ultima-atualizacao">
+          <mat-icon>update</mat-icon>
+          <span>Última atualização: {{ formatarData(ultimaAtualizacao) }}</span>
+        </div>
+        
+        <div class="acoes-rodape">
+          <button 
+            mat-icon-button 
+            [color]="atualizacaoAutomatica ? 'primary' : ''"
+            (click)="toggleAtualizacaoAutomatica()"
+            matTooltip="{{ atualizacaoAutomatica ? 'Desativar' : 'Ativar' }} atualização automática">
+            <mat-icon>{{ atualizacaoAutomatica ? 'sync' : 'sync_disabled' }}</mat-icon>
+          </button>
+          
+          <button 
+            mat-icon-button 
+            (click)="carregarDadosTempoReal()"
+            matTooltip="Atualizar agora">
+            <mat-icon>refresh</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-raised-button (click)="fechar()">Fechar</button>
+  </mat-dialog-actions>
+</div>

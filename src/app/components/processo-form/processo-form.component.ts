@@ -18,7 +18,9 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 // Models e Services
 import { 
   Processo, 
-  SECRETARIAS 
+  SECRETARIAS,
+  FORNECEDORES_PRINCIPAIS,
+  FaseKanban
 } from '../../models/processo.model';
 import { ProcessoService } from '../../services/processo.service';
 
@@ -48,9 +50,12 @@ export class ProcessoFormComponent implements OnInit {
   processoId: string | null = null;
   carregando = false;
   salvando = false;
+  voltarPara: string = '/processos'; // Rota padrão
 
   // Apenas secretarias como select, fornecedor e tipo são texto livre
   secretarias = SECRETARIAS;
+  fornecedoresPrincipais = FORNECEDORES_PRINCIPAIS;
+  fasesKanban: FaseKanban[] = ['DTI', 'PAGAMENTO', 'EMPENHO', 'OUTROS'];
 
   constructor(
     private fb: FormBuilder,
@@ -61,6 +66,14 @@ export class ProcessoFormComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    // Detectar de onde veio usando o state da navegação
+    const navigation = this.router.getCurrentNavigation();
+    const state = window.history.state;
+    
+    if (state && state.voltarPara) {
+      this.voltarPara = state.voltarPara;
+    }
+    
     this.criarFormulario();
     this.verificarModoEdicao();
   }
@@ -77,7 +90,8 @@ export class ProcessoFormComponent implements OnInit {
       secretaria: ['', Validators.required],
       status: ['', [Validators.required, Validators.minLength(3)]],
       data_movimentacao: ['', Validators.required],
-      observacoes: ['', [Validators.maxLength(500)]]
+      observacoes: ['', [Validators.maxLength(500)]],
+      fase_kanban: ['OUTROS', Validators.required]
     });
   }
 
@@ -211,7 +225,7 @@ export class ProcessoFormComponent implements OnInit {
    * Volta para a lista
    */
   voltar(): void {
-    this.router.navigate(['/processos']);
+    this.router.navigate([this.voltarPara]);
   }
 
   /**
