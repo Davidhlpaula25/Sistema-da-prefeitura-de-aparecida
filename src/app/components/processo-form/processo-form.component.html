@@ -96,12 +96,13 @@
 
             <mat-form-field appearance="outline">
               <mat-label>Status</mat-label>
-              <input matInput formControlName="status" placeholder="Ex: EM ANÁLISE">
+              <mat-select formControlName="status">
+                <mat-option *ngFor="let status of statusPadrao" [value]="status">
+                  {{ status }}
+                </mat-option>
+              </mat-select>
               <mat-icon matPrefix>info</mat-icon>
               <mat-error *ngIf="temErro('status', 'required')">
-                {{ obterMensagemErro('status') }}
-              </mat-error>
-              <mat-error *ngIf="temErro('status', 'minlength')">
                 {{ obterMensagemErro('status') }}
               </mat-error>
             </mat-form-field>
@@ -125,6 +126,18 @@
               <mat-error *ngIf="temErro('data_movimentacao', 'required')">
                 {{ obterMensagemErro('data_movimentacao') }}
               </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Processo Pai (opcional)</mat-label>
+              <mat-select formControlName="processo_pai_id">
+                <mat-option value="">Sem vínculo</mat-option>
+                <mat-option *ngFor="let processoPai of processosPaiDisponiveis" [value]="processoPai.id">
+                  {{ processoPai.numero_processo }} - {{ processoPai.fornecedor }}
+                </mat-option>
+              </mat-select>
+              <mat-icon matPrefix>account_tree</mat-icon>
+              <mat-hint>Selecione para indicar que este processo é filho de outro processo</mat-hint>
             </mat-form-field>
 
             <mat-form-field appearance="outline">

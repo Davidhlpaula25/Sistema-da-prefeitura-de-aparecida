@@ -20,9 +20,9 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 // Models e Services
 import { 
   Processo, 
-  ProcessoFiltro, 
   SECRETARIAS,
-  Secretaria
+  Secretaria,
+  STATUS_PROCESSO_OPCOES
 } from '../../models/processo.model';
 import { ProcessoService } from '../../services/processo.service';
 import { ExportService } from '../../services/export.service';
@@ -61,8 +61,13 @@ export class ProcessoListaComponent implements OnInit, OnDestroy {
   
   // Form Controls para filtros (fornecedor e tipo são texto livre)
   filtroFornecedor = new FormControl<string>('');
+  filtroNumeroProcesso = new FormControl<string>('');
   filtroTipoProcesso = new FormControl<string>('');
   filtroSecretaria = new FormControl<Secretaria | null>(null);
+  filtroStatus = new FormControl<string>('TODOS');
+  filtroProcessoPai = new FormControl<string>('');
+  processosPaiDisponiveis: Processo[] = [];
+  statusDisponiveis: readonly string[] = STATUS_PROCESSO_OPCOES;
   
   // Colunas da tabela
   displayedColumns: string[] = [
@@ -70,6 +75,7 @@ export class ProcessoListaComponent implements OnInit, OnDestroy {
     'numero_contrato',
     'fornecedor',
     'tipo_processo',
+    'vinculo',
     'secretaria',
     'status',
     'data_movimentacao',
@@ -134,6 +140,15 @@ export class ProcessoListaComponent implements OnInit, OnDestroy {
         distinctUntilChanged()
       )
       .subscribe(() => this.aplicarFiltros());
+
+    // Observa mudanças no filtro de número do processo
+    this.filtroNumeroProcesso.valueChanges
+      .pipe(
+        takeUntil(this.destroy$),
+        debounceTime(300),
+        distinctUntilChanged()
+      )
+      .subscribe(() => this.aplicarFiltros());
     
     // Observa mudanças no filtro de tipo de processo
     this.filtroTipoProcesso.valueChanges
@@ -152,6 +167,24 @@ export class ProcessoListaComponent implements OnInit, OnDestroy {
         distinctUntilChanged()
       )
       .subscribe(() => this.aplicarFiltros());
+
+    // Observa mudanças no filtro de status
+    this.filtroStatus.valueChanges
+      .pipe(
+        takeUntil(this.destroy$),
+        debounceTime(150),
+        distinctUntilChanged()
+      )
+      .subscribe(() => this.aplicarFiltros());
+
+    // Observa mudanças no filtro de processo pai
+    this.filtroProcessoPai.valueChanges
+      .pipe(
+        takeUntil(this.destroy$),
+        debounceTime(150),
+        distinctUntilChanged()
+      )
+      .subscribe(() => this.aplicarFiltros());
   }
 
   /**
@@ -167,6 +200,14 @@ export class ProcessoListaComponent implements OnInit, OnDestroy {
         p.fornecedor.toLowerCase().includes(fornecedorFiltro)
       );
     }
+
+    // Filtro por número do processo (busca parcial, case-insensitive)
+    const numeroProcessoFiltro = this.filtroNumeroProcesso.value?.trim().toLowerCase();
+    if (numeroProcessoFiltro) {
+      resultado = resultado.filter(p =>
+        p.numero_processo.toLowerCase().includes(numeroProcessoFiltro)
+      );
+    }
     
     // Filtro por tipo de processo (busca parcial, case-insensitive)
     const tipoFiltro = this.filtroTipoProcesso.value?.trim().toLowerCase();
@@ -180,6 +221,41 @@ export class ProcessoListaComponent implements OnInit, OnDestroy {
     if (this.filtroSecretaria.value) {
       resultado = resultado.filter(p => p.secretaria === this.filtroSecretaria.value);
     }
+
+    // Filtro por status
+    const statusSelecionado = this.filtroStatus.value;
+    if (statusSelecionado && statusSelecionado !== 'TODOS') {
+      resultado = resultado.filter(p => p.status === statusSelecionado);
+    }
+
+    // Atualiza opções de processos pai com base nos demais filtros
+    this.processosPaiDisponiveis = resultado.filter(p => !p.processo_pai_id);
+
+    // Se o processo pai selecionado não existir no conjunto atual, limpa a seleção
+    const processoPaiSelecionado = this.filtroProcessoPai.value;
+    if (processoPaiSelecionado && !this.processosPaiDisponiveis.some(p => p.id === processoPaiSelecionado)) {
+      this.filtroProcessoPai.setValue('', { emitEvent: false });
+    }
+
+    // Quando um processo pai é selecionado, mostra o pai e todos os filhos vinculados
+    if (this.filtroProcessoPai.value) {
+      const paiId = this.filtroProcessoPai.value;
+      const processoPai = this.processos.find(p => p.id === paiId);
+      const numeroPai = processoPai?.numero_processo;
+
+      resultado = resultado.filter(p => {
+        const vinculadoPorId = p.id === paiId || p.processo_pai_id === paiId;
+        const vinculadoPorNumero = !!numeroPai && p.processo_pai_numero === numeroPai;
+        return vinculadoPorId || vinculadoPorNumero;
+      });
+
+      // Garante ordem: pai primeiro, filhos depois
+      resultado.sort((a, b) => {
+        if (a.id === paiId) return -1;
+        if (b.id === paiId) return 1;
+        return new Date(b.data_movimentacao).getTime() - new Date(a.data_movimentacao).getTime();
+      });
+    }
     
     this.processosFiltrados = resultado;
   }
@@ -189,8 +265,58 @@ export class ProcessoListaComponent implements OnInit, OnDestroy {
    */
   limparFiltros(): void {
     this.filtroFornecedor.setValue('');
+    this.filtroNumeroProcesso.setValue('');
     this.filtroTipoProcesso.setValue('');
     this.filtroSecretaria.setValue(null);
+    this.filtroStatus.setValue('TODOS');
+    this.filtroProcessoPai.setValue('');
+  }
+
+  /**
+   * Ao clicar no processo pai, aplica filtro para exibir pai + filhos
+   */
+  abrirFilhosDoProcesso(processo: Processo): void {
+    if (processo.processo_pai_id) {
+      const processoPai = this.processos.find(p => p.id === processo.processo_pai_id);
+      if (processoPai?.id) {
+        this.filtroProcessoPai.setValue(processoPai.id);
+      }
+      return;
+    }
+
+    if (processo.id) {
+      this.filtroProcessoPai.setValue(processo.id);
+    }
+  }
+
+  /**
+   * Verifica se o processo atual é pai selecionado no filtro
+   */
+  isProcessoPaiSelecionado(processo: Processo): boolean {
+    return !!processo.id && processo.id === this.filtroProcessoPai.value;
+  }
+
+  /**
+   * Verifica se processo é filho de outro
+   */
+  isProcessoFilho(processo: Processo): boolean {
+    return !!processo.processo_pai_id;
+  }
+
+  /**
+   * Obtém número do processo pai para exibição
+   */
+  obterNumeroProcessoPai(processo: Processo): string {
+    if (!processo.processo_pai_id) {
+      return '-';
+    }
+
+    if (processo.processo_pai_numero) {
+      return processo.processo_pai_numero;
+    }
+
+    const processoPai = this.processos.find(p => p.id === processo.processo_pai_id);
+    return processoPai?.numero_processo || 'Não encontrado';
   }
 
   /**

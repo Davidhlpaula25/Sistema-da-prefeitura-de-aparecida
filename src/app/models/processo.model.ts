@@ -42,6 +42,17 @@ export const FORNECEDORES_PRINCIPAIS = [
 
 export type FornecedorPrincipal = typeof FORNECEDORES_PRINCIPAIS[number];
 
+// Status padronizados de processo
+export const STATUS_PROCESSO_OPCOES = [
+  'EM ANDAMENTO',
+  'PARADO',
+  'PAGAMENTO',
+  'EMPENHO',
+  'PAGO'
+] as const;
+
+export type StatusProcessoPadrao = typeof STATUS_PROCESSO_OPCOES[number];
+
 // Histórico de movimentações
 export interface HistoricoMovimentacao {
   data: Date;
@@ -71,6 +82,10 @@ export interface Processo {
   status_sistema?: StatusSistema;
   localizacao_atual?: LocalizacaoProcesso;
   ultima_atualizacao_api?: Date;
+
+  // Vínculo hierárquico entre processos
+  processo_pai_id?: string | null;
+  processo_pai_numero?: string | null;
 }
 
 // Interface para status em tempo real do sistema original

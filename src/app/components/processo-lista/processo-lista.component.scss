@@ -262,6 +262,33 @@ th.mat-column-acoes {
   color: #388e3c;
 }
 
+.badge-pai {
+  background-color: #e1f5fe;
+  color: #0277bd;
+}
+
+.badge-filho {
+  background-color: #fff3e0;
+  color: #ef6c00;
+  cursor: pointer;
+}
+
+.badge-clickable {
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(2, 119, 189, 0.25);
+  }
+}
+
+.badge-pai-ativo {
+  background-color: #0277bd;
+  color: #ffffff;
+}
+
 // Botão de status em tempo real
 .btn-status-tempo-real {
   transition: transform 0.2s ease, box-shadow 0.2s ease;

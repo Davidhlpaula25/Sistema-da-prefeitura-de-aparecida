@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -14,13 +14,15 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { Subject, takeUntil } from 'rxjs';
 
 // Models e Services
 import { 
   Processo, 
   SECRETARIAS,
   FORNECEDORES_PRINCIPAIS,
-  FaseKanban
+  FaseKanban,
+  STATUS_PROCESSO_OPCOES
 } from '../../models/processo.model';
 import { ProcessoService } from '../../services/processo.service';
 
@@ -44,7 +46,7 @@ import { ProcessoService } from '../../services/processo.service';
   templateUrl: './processo-form.component.html',
   styleUrls: ['./processo-form.component.scss']
 })
-export class ProcessoFormComponent implements OnInit {
+export class ProcessoFormComponent implements OnInit, OnDestroy {
   processoForm!: FormGroup;
   modoEdicao = false;
   processoId: string | null = null;
@@ -56,6 +58,10 @@ export class ProcessoFormComponent implements OnInit {
   secretarias = SECRETARIAS;
   fornecedoresPrincipais = FORNECEDORES_PRINCIPAIS;
   fasesKanban: FaseKanban[] = ['DTI', 'PAGAMENTO', 'EMPENHO', 'OUTROS'];
+  statusPadrao = STATUS_PROCESSO_OPCOES;
+  processosPaiDisponiveis: Processo[] = [];
+
+  private destroy$ = new Subject<void>();
 
   constructor(
     private fb: FormBuilder,
@@ -75,7 +81,13 @@ export class ProcessoFormComponent implements OnInit {
     }
     
     this.criarFormulario();
+    this.carregarProcessosPaiDisponiveis();
     this.verificarModoEdicao();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   /**
@@ -88,11 +100,30 @@ export class ProcessoFormComponent implements OnInit {
       fornecedor: ['', Validators.required],
       tipo_processo: ['', Validators.required],
       secretaria: ['', Validators.required],
-      status: ['', [Validators.required, Validators.minLength(3)]],
+      status: ['', Validators.required],
       data_movimentacao: ['', Validators.required],
       observacoes: ['', [Validators.maxLength(500)]],
-      fase_kanban: ['OUTROS', Validators.required]
+      fase_kanban: ['OUTROS', Validators.required],
+      processo_pai_id: ['']
     });
+  }
+
+  /**
+   * Carrega lista de processos pai para vínculo
+   */
+  carregarProcessosPaiDisponiveis(): void {
+    this.processoService.getProcessos()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (processos) => {
+          // Processos pai são os que não possuem processo_pai_id
+          this.processosPaiDisponiveis = processos.filter(p => !p.processo_pai_id);
+        },
+        error: (erro) => {
+          console.error('Erro ao carregar processos pai:', erro);
+          this.processosPaiDisponiveis = [];
+        }
+      });
   }
 
   /**
@@ -128,8 +159,14 @@ export class ProcessoFormComponent implements OnInit {
             secretaria: processo.secretaria,
             status: processo.status,
             data_movimentacao: processo.data_movimentacao,
-            observacoes: processo.observacoes
+            observacoes: processo.observacoes,
+            fase_kanban: processo.fase_kanban || 'OUTROS',
+            processo_pai_id: processo.processo_pai_id || ''
           });
+
+          // Evita vincular o processo a ele mesmo em modo edição
+          this.processosPaiDisponiveis = this.processosPaiDisponiveis
+            .filter(p => p.id !== processo.id);
         } else {
           this.mostrarMensagem('Processo não encontrado', 'error');
           this.voltar();
@@ -160,6 +197,11 @@ export class ProcessoFormComponent implements OnInit {
 
     try {
       const processoData: Processo = this.processoForm.value;
+      const processoPaiId = this.processoForm.get('processo_pai_id')?.value as string;
+      const processoPai = this.processosPaiDisponiveis.find(p => p.id === processoPaiId);
+
+      processoData.processo_pai_id = processoPaiId ? processoPaiId : null;
+      processoData.processo_pai_numero = processoPai ? processoPai.numero_processo : null;
 
       if (this.modoEdicao && this.processoId) {
         // Atualizar processo existente
