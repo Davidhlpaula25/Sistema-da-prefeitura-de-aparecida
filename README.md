@@ -242,9 +242,6 @@ Este sistema foi desenvolvido especificamente para a Prefeitura de Aparecida de 
 
 ---
 
-**Desenvolvido para Prefeitura de Aparecida de Goiânia**  
-*Versão 2.0 - Janeiro 2026*  
-*Com integração em tempo real ao sistema original*
 
 **Data não exibida corretamente:**
 - Verifique se o LOCALE_ID está configurado como 'pt-BR' no app.config.ts
