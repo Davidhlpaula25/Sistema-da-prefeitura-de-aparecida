@@ -255,4 +255,4 @@ Sistema desenvolvido para uso interno da Prefeitura de Aparecida.
 
 ## 👨‍💻 Autor
 
-Desenvolvido por GitHub Copilot - Engenheiro de Software Sênior
+Desenvolvido por David Henrique 
